@@ -1,0 +1,20 @@
+# Dependencies & build output
+node_modules
+dist
+dist-ssr
+.vercel
+*.tsbuildinfo
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.local
+
+# Duplicate root copies (canonical served copies live in public/)
+/*.mp3
+/Vishwajeet_Borade_Resume.pdf

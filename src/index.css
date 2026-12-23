@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@import "@fontsource/silkscreen/400.css";
+@import "@fontsource/silkscreen/700.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+:root {
+  --bg-void: #12111b;
+  --bg-surface: #1d1b2a;
+  --bg-elevated: #272438;
+  --border-pixel: #453f5e;
+  --border-highlight: #605882;
+  --text-primary: #f5f0e7;
+  --text-secondary: #bbb3c9;
+  --text-muted: #938aa6;
+  --accent: #e8944f;
+  --accent-hover: #f2a766;
+  --accent-ink: #1b120b;
+  --contrib-0: #2a273b;
+  --contrib-1: #3b5c49;
+  --contrib-2: #4f8564;
+  --contrib-3: #68b07d;
+  --contrib-4: #91d9a1;
+}
+
+@theme inline {
+  --font-pixel: "Silkscreen", monospace;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #3d3756 #12111b;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: #12111b;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: #3d3756;
+  border-radius: 3px;
+}
+
+@media (min-width: 768px) {
+  html,
+  body {
+    overflow: hidden;
+    height: 100dvh;
+  }
+}
+
+.font-pixel {
+  font-family: "Silkscreen", monospace;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.pixel-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-panel {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-pixel);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 228, 0.08),
+    3px 3px 0 #0b0a12;
+}
+
+.pixel-card {
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-pixel);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 228, 0.06),
+    2px 2px 0 #0b0a12;
+}
+
+.pixel-btn {
+  border: 2px solid var(--border-pixel);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 228, 0.08),
+    2px 2px 0 #0b0a12;
+  transition:
+    transform 80ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 80ms ease;
+}
+
+.pixel-btn:hover {
+  border-color: var(--border-highlight);
+}
+
+.pixel-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #0b0a12;
+}
+
+.pixel-btn-accent {
+  background: var(--accent);
+  border-color: #b8662a;
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 228, 0.35),
+    2px 2px 0 #0b0a12;
+}
+
+.pixel-btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: #f4be89;
+}
+
+.pixel-input {
+  background: #151320;
+  border: 2px solid var(--border-pixel);
+  border-radius: 3px;
+  color: var(--text-primary);
+  transition: border-color 120ms ease;
+}
+
+.pixel-input::placeholder {
+  color: var(--text-muted);
+}
+
+.pixel-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Custom slim scrollbar for drawers */
+.drawer-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.drawer-scroll::-webkit-scrollbar-track {
+  background: #151320;
+}
+
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background: #3d3756;
+  border: 2px solid #151320;
+  border-radius: 2px;
+}
+
+.drawer-scroll::-webkit-scrollbar-thumb:hover {
+  background: #534b74;
+}
+
+.zoom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #453f5e #151320;
+}
+
+.zoom-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.zoom-scroll::-webkit-scrollbar-track {
+  background: #151320;
+}
+
+.zoom-scroll::-webkit-scrollbar-thumb {
+  background: #453f5e;
+  border-radius: 3px;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawer-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 767px) {
+  .animate-drawer-in {
+    animation: sheet-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out forwards;
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.52);
+  }
+}
+
+.eq-bar {
+  height: 20px;
+  transform-origin: bottom;
+  animation: eq-bounce var(--eq-dur, 0.65s) ease-in-out var(--eq-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.eq-bar-paused {
+  height: 4px;
+  transform: scaleY(1);
+  transition: height 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer-in,
+  .animate-fade-in,
+  .eq-bar {
+    animation: none;
+  }
+
+  .sticky-note {
+    transform: none !important;
+  }
+}
+
+.sticky-note {
+  transform: rotate(var(--note-tilt, 0deg));
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+}
+
+.sticky-note:hover,
+.sticky-note:focus-visible {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+/* Clean print layout for the Quick Resume View */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    position: static !important;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+  }
+
+  .print-sheet * {
+    color: #111111 !important;
+    border-color: #d4d4d8 !important;
+    background: transparent !important;
+  }
+}
