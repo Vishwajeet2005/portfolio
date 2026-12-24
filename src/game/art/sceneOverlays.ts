@@ -223,6 +223,32 @@ function drawButterfly(
   }
 }
 
+export const SHOOTING_STAR_DURATION = 1.45;
+
+/** Clip canvas drawing to the open sky above the exterior house roofline, chimney & pine tip. */
+function clipExteriorSky(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(640, 0);
+  ctx.lineTo(640, 100);
+  ctx.lineTo(605, 100);
+  ctx.lineTo(591, 70);
+  ctx.lineTo(572, 126);
+  ctx.lineTo(472, 142);
+  ctx.lineTo(466, 126);
+  ctx.lineTo(458, 100);
+  ctx.lineTo(450, 66.5);
+  ctx.lineTo(232, 66.5);
+  ctx.lineTo(232, 45.5);
+  ctx.lineTo(201, 45.5);
+  ctx.lineTo(201, 66.5);
+  ctx.lineTo(188, 66.5);
+  ctx.lineTo(166, 142);
+  ctx.lineTo(0, 142);
+  ctx.closePath();
+  ctx.clip();
+}
+
 /** Animated overlays on top of the bespoke exterior cottage artwork. */
 export function drawExteriorOverlay(
   ctx: CanvasRenderingContext2D,
@@ -266,21 +292,33 @@ export function drawExteriorOverlay(
     }
   }
 
-  // Shooting star streak Easter egg
+  // Shooting star streak Easter egg — clipped to sky so it passes BEHIND the house roof & chimney
   if (shootingStarTimer > 0) {
-    const p = 1 - shootingStarTimer / 1.1;
-    const sx = 165 + p * 210;
-    const sy = 15 + p * 76;
+    const p = Math.max(0, Math.min(1, 1 - shootingStarTimer / SHOOTING_STAR_DURATION));
+    const dx = 350;
+    const dy = 98;
+    const len = Math.hypot(dx, dy);
+    const tailLen = 46;
+    const sx = 165 + p * dx;
+    const sy = 15 + p * dy;
+    const tx = sx - (dx / len) * tailLen;
+    const ty = sy - (dy / len) * tailLen;
+    const fade = Math.min(1, p * 7) * Math.min(1, (1 - p) * 4.5);
+
     ctx.save();
-    const grad = ctx.createLinearGradient(sx, sy, sx - 42, sy - 16);
-    grad.addColorStop(0, 'rgba(255, 250, 224, 0.95)');
+    clipExteriorSky(ctx);
+    ctx.globalAlpha = fade;
+    const grad = ctx.createLinearGradient(sx, sy, tx, ty);
+    grad.addColorStop(0, 'rgba(255, 250, 224, 0.96)');
+    grad.addColorStop(0.45, 'rgba(204, 228, 255, 0.55)');
     grad.addColorStop(1, 'rgba(158, 203, 255, 0)');
     ctx.strokeStyle = grad;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
-    ctx.lineTo(sx - 42, sy - 16);
+    ctx.lineTo(tx, ty);
     ctx.stroke();
+    drawGlow(ctx, sx, sy, 8, '220, 238, 255', 0.42);
     px(ctx, sx - 1, sy - 1, 3, 3, '#ffffff');
     ctx.restore();
   }

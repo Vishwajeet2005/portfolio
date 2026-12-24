@@ -39,6 +39,7 @@ import {
 } from '../game/houseLayout';
 import { buildPath, clampFloorX, type Waypoint } from '../game/pathfinding';
 import {
+  SHOOTING_STAR_DURATION,
   drawExteriorOverlay,
   drawInteriorOverlay,
   drawPropHighlight,
@@ -603,7 +604,7 @@ export function PixelHouseCanvas({
       if (prop.kind === 'secret-star') {
         if (p.timeOfDay !== 'night') return;
         sound.playSecretJingle();
-        s.shootingStarTimer = 1.1;
+        s.shootingStarTimer = SHOOTING_STAR_DURATION;
         spawnBurst(165, 15, '#9ecbff', 12, 32);
         showBubble('Make a wish!', 176, 36);
         p.onUnlockEgg('stargazer');
