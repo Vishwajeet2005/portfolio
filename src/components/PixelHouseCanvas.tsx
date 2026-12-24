@@ -45,7 +45,7 @@ import {
   drawRoomPlates,
 } from '../game/art/sceneOverlays';
 import { SceneShaderPipeline } from '../game/art/shaderPipeline';
-import type { ShaderSettings } from '../game/art/shaderSettings';
+import { hasAnyActiveShader, type ShaderSettings } from '../game/art/shaderSettings';
 import { sound } from '../lib/sound';
 
 // Native 2x backing canvas keeps 1280x720 illustrated WebP scenes razor-sharp
@@ -396,11 +396,28 @@ export function PixelHouseCanvas({
 
     const pipeline = new SceneShaderPipeline(glCanvas);
     const useWebGL = pipeline.supported;
-    glCanvas.style.display = useWebGL ? 'block' : 'none';
-    fallbackCanvas.style.display = useWebGL ? 'none' : 'block';
+    let contextLost = false;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      glCanvas.style.display = 'none';
+      fallbackCanvas.style.display = 'block';
+      propsRef.current.onWebGLStatus?.(false);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      propsRef.current.onWebGLStatus?.(useWebGL);
+    };
+    glCanvas.addEventListener('webglcontextlost', onContextLost);
+    glCanvas.addEventListener('webglcontextrestored', onContextRestored);
+
+    const startWithGL = useWebGL && hasAnyActiveShader(propsRef.current.shaderSettings);
+    glCanvas.style.display = startWithGL ? 'block' : 'none';
+    fallbackCanvas.style.display = startWithGL ? 'none' : 'block';
     propsRef.current.onWebGLStatus?.(useWebGL);
 
     const mouseNorm = { x: 0.5, y: 0.45, active: 0, targetActive: 0 };
+    const pointerTrack = { downX: 0, downY: 0, dragged: false, pointerType: 'mouse' };
 
     const motionQuery =
       typeof window !== 'undefined'
@@ -691,6 +708,16 @@ export function PixelHouseCanvas({
     }
 
     const onPointerMove = (e: PointerEvent) => {
+      // Ignore hover lantern & hover tooltip flicker during touch scrolling!
+      if (e.pointerType === 'touch') {
+        if (Math.hypot(e.clientX - pointerTrack.downX, e.clientY - pointerTrack.downY) > 10) {
+          pointerTrack.dragged = true;
+        }
+        return;
+      }
+      if (e.buttons !== 0 && Math.hypot(e.clientX - pointerTrack.downX, e.clientY - pointerTrack.downY) > 10) {
+        pointerTrack.dragged = true;
+      }
       const pt = getPointerWorld(e.clientX, e.clientY);
       if (!pt) return;
       mouseNorm.x = Math.max(0, Math.min(1, pt.x / WORLD_WIDTH));
@@ -709,12 +736,29 @@ export function PixelHouseCanvas({
             : 'default';
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      pointerTrack.downX = e.clientX;
+      pointerTrack.downY = e.clientY;
+      pointerTrack.dragged = false;
+      pointerTrack.pointerType = e.pointerType;
+    };
+
+    const onPointerCancel = () => {
+      pointerTrack.dragged = true;
+    };
+
     const onPointerLeave = () => {
       mouseNorm.targetActive = 0;
       stateRef.current.hoveredPropId = null;
     };
 
-    const onPointerDown = (e: PointerEvent) => {
+    // Handle taps via native 'click' (never fires during touch scroll or zoom-pan, and eliminates ghost double-clicks!)
+    const onCanvasClick = (e: MouseEvent) => {
+      if (pointerTrack.dragged) {
+        pointerTrack.dragged = false;
+        return;
+      }
+      pointerTrack.dragged = false;
       const s = stateRef.current;
       if (s.transition !== 'none') return;
       const pt = getPointerWorld(e.clientX, e.clientY);
@@ -816,6 +860,8 @@ export function PixelHouseCanvas({
 
     stage.addEventListener('pointermove', onPointerMove);
     stage.addEventListener('pointerdown', onPointerDown);
+    stage.addEventListener('pointercancel', onPointerCancel);
+    stage.addEventListener('click', onCanvasClick);
     stage.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -1227,9 +1273,10 @@ export function PixelHouseCanvas({
       }
       ctx.restore();
 
-      // --- PASS 2: WEBGL 9-EFFECT SHADER PIPELINE (with instant 2D fallback!) ---
+      // --- PASS 2: WEBGL 9-EFFECT SHADER PIPELINE (skips GPU upload when Raw / mobile default / context lost!) ---
+      const wantGL = useWebGL && !contextLost && hasAnyActiveShader(p.shaderSettings);
       const renderedGL =
-        useWebGL &&
+        wantGL &&
         pipeline.render(
           worldCanvas,
           WORLD_WIDTH * RENDER_SCALE,
@@ -1240,11 +1287,15 @@ export function PixelHouseCanvas({
           mouseNorm,
           p.shaderSettings,
         );
-      if (!renderedGL && fbCtx) {
+      if (renderedGL) {
+        if (glCanvas.style.display !== 'block') {
+          glCanvas.style.display = 'block';
+          fallbackCanvas.style.display = 'none';
+        }
+      } else if (fbCtx) {
         if (glCanvas.style.display !== 'none') {
           glCanvas.style.display = 'none';
           fallbackCanvas.style.display = 'block';
-          p.onWebGLStatus?.(false);
         }
         fbCtx.drawImage(worldCanvas, 0, 0);
       }
@@ -1383,7 +1434,11 @@ export function PixelHouseCanvas({
       motionQuery?.removeEventListener('change', onMotionChange);
       stage.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointercancel', onPointerCancel);
+      stage.removeEventListener('click', onCanvasClick);
       stage.removeEventListener('pointerleave', onPointerLeave);
+      glCanvas.removeEventListener('webglcontextlost', onContextLost);
+      glCanvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       pipeline.dispose();

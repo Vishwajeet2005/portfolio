@@ -12,7 +12,11 @@ void main() {
 `;
 
 const FRAG_SRC = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 
 varying vec2 vUv;
 
@@ -39,11 +43,11 @@ float luma(vec3 c) {
   return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
-// 1. Procedural value noise + 4-octave fBm
+// 1. Mobile-safe procedural value noise + 4-octave fBm (avoids mediump overflow)
 float hash21(vec2 p) {
-  p = fract(p * vec2(234.34, 435.345));
-  p += dot(p, p + 34.23);
-  return fract(p.x * p.y);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 float vnoise(vec2 p) {
@@ -191,8 +195,8 @@ void main() {
   float roughness = estimateRoughness(src, sampleUv, edgeMag);
   vec3 V = vec3(0.0, 0.0, 1.0);
 
-  // Convert sRGB to linear space for physically consistent lighting
-  vec3 lin = pow(max(src, vec3(0.0)), vec3(2.2));
+  // Convert sRGB to linear space for physically consistent lighting (strict >0 prevents GLSL ES NaN)
+  vec3 lin = pow(max(src, vec3(0.0001)), vec3(2.2));
 
   // --- 2. NORMAL MAPPING + 3. ROUGHNESS-AWARE SPECULAR ---
   if (uNormal > 0.001 || uRoughness > 0.001) {
@@ -204,7 +208,7 @@ void main() {
     // Roughness-modulated GGX-like Blinn-Phong specular highlight
     vec3 H = normalize(keyDir + V);
     float shininess = mix(46.0, 5.0, roughness);
-    float specBase = pow(max(dot(N, H), 0.0), shininess);
+    float specBase = pow(max(dot(N, H), 0.0001), shininess);
     float specMask = (1.0 - roughness * 0.85);
     lin += keyColor * specBase * specMask * 0.22 * (0.35 + 0.65 * uRoughness);
 
@@ -216,7 +220,7 @@ void main() {
       vec3 mDir = normalize(vec3(toMouse.x, toMouse.y, 0.26));
       float mDiff = max(dot(N, mDir), 0.0);
       vec3 mH = normalize(mDir + V);
-      float mSpec = pow(max(dot(N, mH), 0.0), shininess) * specMask;
+      float mSpec = pow(max(dot(N, mH), 0.0001), shininess) * specMask;
       vec3 lanternCol = vec3(1.0, 0.78, 0.46);
       lin += lanternCol * atten * (mDiff * 0.13 * uNormal + mSpec * 0.16 * uRoughness);
     }
@@ -279,9 +283,9 @@ void main() {
       float centerPath = 1.0 - smoothstep(0.08, 0.36, abs(vUv.x - 0.5));
       float wetMask = pathBand * (0.28 + 0.72 * centerPath);
       vec2 rUv = vec2(clamp(vUv.x + ripple, 0.0, 1.0), clamp(2.0 * floorY - vUv.y, 0.02, 0.98));
-      vec3 refl = pow(max(texture2D(uScene, rUv).rgb, vec3(0.0)), vec3(2.2));
+      vec3 refl = pow(max(texture2D(uScene, rUv).rgb, vec3(0.0001)), vec3(2.2));
       float rLum = luma(refl);
-      float fres = 0.18 + 0.62 * pow(pathBand, 1.6);
+      float fres = 0.18 + 0.62 * pow(max(pathBand, 0.0001), 1.6);
       lin = mix(lin, lin + refl * (0.35 + rLum * 0.65), wetMask * fres * 0.30 * uReflection);
     } else {
       // Inside: subtle polished hardwood specular reflection under ground & upper floors
@@ -289,7 +293,7 @@ void main() {
       float band0 = smoothstep(floor0 - 0.01, 0.96, vUv.y);
       float xRoom0 = smoothstep(0.12, 0.18, vUv.x) * (1.0 - smoothstep(0.84, 0.95, vUv.x));
       vec2 rUv0 = vec2(clamp(vUv.x + ripple * 0.35, 0.0, 1.0), clamp(2.0 * floor0 - vUv.y, 0.05, 0.95));
-      vec3 refl0 = pow(max(texture2D(uScene, rUv0).rgb, vec3(0.0)), vec3(2.2));
+      vec3 refl0 = pow(max(texture2D(uScene, rUv0).rgb, vec3(0.0001)), vec3(2.2));
       float warmMask0 = smoothstep(0.28, 0.82, luma(refl0));
       lin += refl0 * band0 * xRoom0 * (0.22 + warmMask0 * 0.45) * 0.24 * uReflection;
 
@@ -297,7 +301,7 @@ void main() {
       float band1 = smoothstep(floor1 - 0.008, floor1 + 0.025, vUv.y) * (1.0 - smoothstep(floor1 + 0.025, floor1 + 0.05, vUv.y));
       float xRoom1 = smoothstep(0.13, 0.18, vUv.x) * (1.0 - smoothstep(0.79, 0.83, vUv.x));
       vec2 rUv1 = vec2(clamp(vUv.x + ripple * 0.25, 0.0, 1.0), clamp(2.0 * floor1 - vUv.y, 0.05, 0.95));
-      vec3 refl1 = pow(max(texture2D(uScene, rUv1).rgb, vec3(0.0)), vec3(2.2));
+      vec3 refl1 = pow(max(texture2D(uScene, rUv1).rgb, vec3(0.0001)), vec3(2.2));
       lin += refl1 * band1 * xRoom1 * 0.18 * uReflection;
     }
   }
@@ -305,7 +309,7 @@ void main() {
   // --- 7. FRESNEL RIM LIGHT (Schlick grazing edge glow) ---
   if (uFresnel > 0.001) {
     float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndv, 2.6);
+    float fresnel = pow(max(1.0 - ndv, 0.0001), 2.6);
     float rimAlign = 0.38 + 0.62 * max(dot(normalize(vec3(N.xy, 0.05)), normalize(vec3(keyDir.x, keyDir.y, 0.1))), 0.0);
     // Keep interiors gentler so walls stay clean
     float sceneScale = uSceneKind < 0.5 ? 1.0 : 0.62;
@@ -320,12 +324,12 @@ void main() {
       ? smoothstep(0.46, 0.98, vUv.y) * 0.55 + smoothstep(0.28, 0.0, vUv.y) * 0.18
       : smoothstep(0.25, 0.95, vUv.y) * 0.18;
     float mistAmt = mistN * heightBand * (uTimeOfDay > 1.5 ? 0.30 : uTimeOfDay > 0.5 ? 0.24 : 0.16);
-    lin = mix(lin, pow(fogColor, vec3(2.2)), clamp(mistAmt * uFog, 0.0, 0.34));
+    lin = mix(lin, pow(max(fogColor, vec3(0.0001)), vec3(2.2)), clamp(mistAmt * uFog, 0.0, 0.34));
 
     // Diagonal volumetric god-rays / light shafts
     float rayCoord = uTimeOfDay > 1.5 ? (vUv.x * 1.15 - vUv.y * 0.78) : (vUv.x * 1.1 + vUv.y * 0.78);
     float rayNoise = fbm(vec2(rayCoord * 5.2 + drift * 1.35, vUv.y * 1.4));
-    float rays = pow(smoothstep(0.44, 0.88, rayNoise), 1.8);
+    float rays = pow(max(smoothstep(0.44, 0.88, rayNoise), 0.0001), 1.8);
     float rayEnvelope = uSceneKind < 0.5
       ? (1.0 - smoothstep(0.05, 0.95, vUv.y)) * (0.45 + 0.55 * smoothstep(0.0, 0.35, uTimeOfDay > 1.5 ? (1.0 - vUv.x) : vUv.x))
       : smoothstep(0.18, 0.55, vUv.y) * (1.0 - smoothstep(0.68, 0.96, vUv.y)) * 0.48;
@@ -355,7 +359,7 @@ void main() {
     outColor = clamp(lin, 0.0, 1.0);
   }
 
-  outColor = pow(max(outColor, vec3(0.0)), vec3(1.0 / 2.2));
+  outColor = pow(max(outColor, vec3(0.0001)), vec3(1.0 / 2.2));
   gl_FragColor = vec4(outColor, 1.0);
 }
 `;

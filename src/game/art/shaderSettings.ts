@@ -128,11 +128,17 @@ export function loadShaderSettings(): ShaderSettings {
   if (typeof window === 'undefined') return SHADER_PRESETS.balanced;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return SHADER_PRESETS.balanced;
-    return normalizeShaderSettings(JSON.parse(raw) as Partial<ShaderSettings>);
+    if (raw) {
+      return normalizeShaderSettings(JSON.parse(raw) as Partial<ShaderSettings>);
+    }
   } catch {
-    return SHADER_PRESETS.balanced;
+    // Fall through to device-appropriate default
   }
+  // Keep phones super fast & battery-friendly on first load; users can still enable WebGL via FX!
+  const isMobileTouch =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  return isMobileTouch ? SHADER_PRESETS.raw : SHADER_PRESETS.balanced;
 }
 
 export function saveShaderSettings(settings: ShaderSettings): void {

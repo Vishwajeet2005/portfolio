@@ -45,6 +45,12 @@ body {
   scrollbar-color: #3d3756 #12111b;
 }
 
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   width: 7px;
