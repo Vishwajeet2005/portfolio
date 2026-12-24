@@ -29,7 +29,6 @@ export const PROFILE = {
   githubUrl: 'https://github.com/Vishwajeet2005',
   twitterHandle: '@25_Lucifer9',
   twitterUrl: 'https://x.com/25_Lucifer9',
-  siteUrl: 'https://runson.dev',
   resumePdfUrl: '/Vishwajeet_Borade_Resume.pdf',
   availability: 'Open to internships & select freelance projects',
   bio: [

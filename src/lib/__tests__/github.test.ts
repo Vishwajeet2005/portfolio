@@ -37,7 +37,6 @@ describe('GitHub stats honesty invariants', () => {
     expect(fxbot.links).toEqual([]);
     expect(fxbot.confidentialNote).toBeTruthy();
     expect(PROFILE.twitterUrl).toBe('https://x.com/25_Lucifer9');
-    expect(PROFILE.siteUrl).toBe('https://runson.dev');
     expect(PROFILE.resumePdfUrl).toBe('/Vishwajeet_Borade_Resume.pdf');
   });
 
