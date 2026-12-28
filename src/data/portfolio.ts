@@ -43,8 +43,8 @@ export const PROFILE = {
   },
   quickStats: [
     { label: 'CGPA', value: '8.95' },
-    { label: 'Nexus Tests', value: '191' },
-    { label: 'Nexus Commits', value: '174' },
+    { label: 'Automated Tests', value: '191' },
+    { label: 'Commits', value: '174' },
     { label: 'Hackathon Finish', value: '3rd' },
   ],
 };
