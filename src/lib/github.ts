@@ -54,7 +54,7 @@ export function getInitialGitHubStats(): GitHubStatsData {
       {
         name: 'Nexus-AI-NPC-backend',
         description:
-          'Solo-built FastAPI + WebSocket AI game backend with Python/JS SDKs, Redis, PostgreSQL & 191 automated tests.',
+          'Solo-built FastAPI + WebSocket AI game backend with Python/JS SDKs, Redis, PostgreSQL & 174 commits.',
         url: 'https://github.com/Vishwajeet2005/Nexus-AI-NPC-backend',
         stars: 0,
         forks: 0,

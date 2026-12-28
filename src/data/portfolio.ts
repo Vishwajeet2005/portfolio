@@ -43,7 +43,6 @@ export const PROFILE = {
   },
   quickStats: [
     { label: 'CGPA', value: '8.95' },
-    { label: 'Automated Tests', value: '191' },
     { label: 'Commits', value: '174' },
     { label: 'Hackathon Finish', value: '3rd' },
   ],
@@ -108,12 +107,11 @@ export const PROJECTS: ProjectItem[] = [
       'Keeping NPC replies responsive when upstream LLM providers stall: built a provider-agnostic adapter (Groq, OpenAI, Anthropic) with a tested 10s timeout fallback so game sessions never hang.',
     highlights: [
       'Architected a FastAPI backend with WebSocket session rooms, PostgreSQL (Alembic migrations), Redis, and JWT auth.',
-      'Implemented persistent NPC memory and emotional state across 3 LLM providers with automated fallback tests.',
+      'Implemented persistent NPC memory and emotional state across 3 LLM providers with 10s timeout fallback.',
       'Shipped Python and JavaScript SDKs alongside a 5-page React dashboard; used by 3 game-design peers.',
     ],
     metrics: [
       { label: 'Commits', value: '174' },
-      { label: 'Automated Tests', value: '191' },
       { label: 'SDKs Shipped', value: '2' },
     ],
     stack: ['Python', 'FastAPI', 'WebSockets', 'PostgreSQL', 'Redis', 'React', 'TypeScript'],
@@ -365,8 +363,8 @@ export const OPEN_SOURCE_CONTRIBUTIONS: ContributionItem[] = [
     type: 'SDK',
     title: 'Open Python & JavaScript SDKs for AI-NPC game backends',
     summary:
-      'Published developer-friendly SDKs with WebSocket rooms, persistent NPC memory, and multi-LLM timeout fallback covered by 49 SDK tests and 142 backend tests.',
-    impact: '191 total automated tests · used by 3 game-design peers',
+      'Published developer-friendly Python and JavaScript SDKs with WebSocket rooms, persistent NPC memory, and multi-LLM timeout fallback.',
+    impact: '174 commits · used by 3 game-design peers',
     status: 'Open Source',
     url: 'https://github.com/Vishwajeet2005/Nexus-AI-NPC-backend',
     linkLabel: 'View Repo',
@@ -398,7 +396,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     bullets: [
       'Authored 174 commits spanning FastAPI, WebSockets, PostgreSQL + Alembic, Redis, and JWT auth.',
       'Implemented persistent NPC memory and emotional state over Groq, OpenAI, and Anthropic with 10s timeout fallback.',
-      'Shipped Python & JS SDKs plus a 5-page React dashboard backed by 191 automated tests (142 backend, 28 Python SDK, 21 JS SDK).',
+      'Shipped Python & JS SDKs plus a 5-page React dashboard used by 3 game-design peers.',
     ],
     tags: ['FastAPI', 'WebSockets', 'SDKs', 'PostgreSQL'],
     url: 'https://github.com/Vishwajeet2005/Nexus-AI-NPC-backend',

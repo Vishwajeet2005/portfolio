@@ -32,7 +32,7 @@ export function AboutRoom({ onJumpToRoom }: AboutRoomProps) {
       </div>
 
       {/* Snapshot numbers */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5">
         {PROFILE.quickStats.map((stat) => (
           <div key={stat.label} className="pixel-card p-3">
             <div className="font-mono-code text-lg font-bold text-[#f5f0e7]">
